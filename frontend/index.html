@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TechRetail Store</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    h1 { color: #333; }
+    .status-box {
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      margin-top: 20px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .ok { color: green; font-weight: bold; }
+    .error { color: red; font-weight: bold; }
+    pre {
+      background: #eee;
+      padding: 10px;
+      border-radius: 4px;
+      font-size: 13px;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+  <h1>🏪 TechRetail Store</h1>
+  <div class="status-box">
+    <h2>Estado del Backend</h2>
+    <p>Status: <span id="status">Verificando...</span></p>
+    <p>Hostname: <span id="hostname">-</span></p>
+    <p>Timestamp: <span id="timestamp">-</span></p>
+    <h3>Respuesta completa:</h3>
+    <pre id="raw">Cargando...</pre>
+  </div>
+
+  <script>
+    fetch('http://localhost:3000')
+      .then(r => r.json())
+      .then(d => {
+        document.getElementById('status').innerText = d.status;
+        document.getElementById('status').className = d.status === 'ok' ? 'ok' : 'error';
+        document.getElementById('hostname').innerText = d.hostname;
+        document.getElementById('timestamp').innerText = d.timestamp;
+        document.getElementById('raw').innerText = JSON.stringify(d, null, 2);
+      })
+      .catch(e => {
+        document.getElementById('status').innerText = 'Error - Backend no disponible';
+        document.getElementById('status').className = 'error';
+        document.getElementById('raw').innerText = e.toString();
+      });
+  </script>
+</body>
+</html>

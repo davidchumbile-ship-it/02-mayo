@@ -1,0 +1,86 @@
+version: '3.8'
+
+services:
+
+  # ─── FRONTEND (nginx sirviendo HTML estático) ───────────────────────────────
+  frontend:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./frontend/index.html:/usr/share/nginx/html/index.html
+    networks:
+      - techretail_net
+    depends_on:
+      - backend
+    deploy:
+      replicas: 3
+      restart_policy:
+        condition: on-failure
+
+  # ─── BACKEND (API Node.js) ──────────────────────────────────────────────────
+  backend:
+    build: ./backend
+    ports:
+      - "3000:3000"
+    networks:
+      - techretail_net
+    depends_on:
+      - database
+      - cache
+    deploy:
+      replicas: 2
+      restart_policy:
+        condition: on-failure
+
+  # ─── DATABASE (MySQL 8) ─────────────────────────────────────────────────────
+  database:
+    image: mysql:8
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: techretail_db
+      MYSQL_USER: techuser
+      MYSQL_PASSWORD: techpass
+    networks:
+      - techretail_net
+    volumes:
+      - db_data:/var/lib/mysql
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+
+  # ─── CACHE (Redis) ──────────────────────────────────────────────────────────
+  cache:
+    image: redis:7-alpine
+    networks:
+      - techretail_net
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+
+  # ─── VISUALIZER (monitoreo del Swarm) ───────────────────────────────────────
+  visualizer:
+    image: dockersamples/visualizer
+    ports:
+      - "8080:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - techretail_net
+    deploy:
+      placement:
+        constraints:
+          - node.role == manager
+      restart_policy:
+        condition: on-failure
+
+# ─── RED LOCAL (bridge para docker-compose, overlay solo en Swarm) ────────────
+networks:
+  techretail_net:
+    driver: bridge
+
+# ─── VOLÚMENES PERSISTENTES ───────────────────────────────────────────────────
+volumes:
+  db_data:
